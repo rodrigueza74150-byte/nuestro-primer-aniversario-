@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff7f5">
+  <meta name="description" content="Un calendario romántico de 24 días, lleno de recuerdos, mensajes y planes para compartir.">
+  <title>24 días para celebrar nuestro amor</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --rose: #bd5368;
+      --deep-rose: #87384d;
+      --ink: #49353b;
+      --muted: #876f75;
+      --paper: #fffaf8;
+      --line: #f0d9dc;
+      --shadow: 0 18px 55px rgba(111, 53, 69, .12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(ellipse at top, #fff 0%, #fff8f6 45%, #f9e9ea 100%);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    button { font: inherit; }
+    .page { width: min(940px, 100% - 32px); margin: 0 auto; padding: 48px 0 34px; }
+    header { text-align: center; margin-bottom: 30px; }
+    .eyebrow { color: var(--rose); font: 700 .76rem/1.4 system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { margin: 12px 0 10px; font-size: clamp(2.1rem, 7vw, 4.1rem); line-height: 1.06; font-weight: 500; }
+    .intro { max-width: 580px; margin: 0 auto; color: var(--muted); font: 1.02rem/1.7 system-ui, sans-serif; }
+    .heart { color: var(--rose); }
+    .progress-wrap { max-width: 500px; margin: 25px auto 0; }
+    .progress-label { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font: .82rem system-ui, sans-serif; margin-bottom: 8px; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 99px; background: #f1dfe1; }
+    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #d77b89, #a43f58); transition: width .4s ease; }
+    .calendar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .day {
+      position: relative; display: flex; min-height: 132px; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid var(--line); border-radius: 18px; color: var(--deep-rose); background: rgba(255,255,255,.82);
+      box-shadow: 0 5px 16px rgba(111, 53, 69, .05); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .day:not(:disabled):hover { transform: translateY(-4px); box-shadow: var(--shadow); background: #fff; }
+    .day:focus-visible, .close:focus-visible { outline: 3px solid #d77b89; outline-offset: 3px; }
+    .day-number { font: 700 .75rem system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .day-icon { font-size: 1.75rem; line-height: 1; }
+    .day-state { font: .76rem system-ui, sans-serif; color: var(--muted); }
+    .day.today { border: 2px solid var(--rose); background: #fff3f3; }
+    .day.today .day-number { color: var(--deep-rose); }
+    .day.opened { background: #f9e9ec; }
+    .day:disabled { cursor: not-allowed; opacity: .63; }
+    .note { margin: 20px 0 0; text-align: center; color: var(--muted); font: .84rem/1.6 system-ui, sans-serif; }
+    footer { margin-top: 37px; text-align: center; color: var(--muted); font: .86rem system-ui, sans-serif; }
+    footer span { color: var(--rose); }
+    dialog { width: min(460px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 24px; color: var(--ink); background: var(--paper); box-shadow: 0 25px 90px rgba(58, 25, 35, .28); }
+    dialog::backdrop { background: rgba(49, 28, 35, .48); backdrop-filter: blur(4px); }
+    .surprise { padding: 34px 30px 28px; text-align: center; }
+    .surprise-icon { font-size: 2.5rem; }
+    .surprise h2 { margin: 12px 0 9px; color: var(--deep-rose); font-size: 1.7rem; font-weight: 500; }
+    .surprise-type { color: var(--rose); font: 700 .72rem system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    .surprise p { margin: 13px 0 23px; color: var(--muted); font: 1rem/1.75 system-ui, sans-serif; }
+    .close { border: 0; border-radius: 99px; padding: 11px 22px; color: white; background: var(--rose); cursor: pointer; }
+    @media (max-width: 620px) { .page { padding-top: 34px; } .calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .day { min-height: 112px; border-radius: 15px; } }
+    @media (max-width: 370px) { .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">Un detalle para nosotros</div>
+      <h1>24 días para celebrar<br>nuestro amor <span class="heart">♥</span></h1>
+      <p class="intro">Cada día es una nueva oportunidad para recordarte lo mucho que te quiero. Abre una sorpresa diaria y guardemos más momentos bonitos.</p>
+      <div class="progress-wrap" aria-live="polite">
+        <div class="progress-label"><span id="progressText">Día 1 de 24</span><span id="daysLeft">24 sorpresas</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Progreso del calendario" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+    </header>
+
+    <section class="calendar" id="calendar" aria-label="Calendario de sorpresas"></section>
+    <p class="note">Las sorpresas se desbloquean una por día, empezando hoy. Tu progreso se guarda en este dispositivo.</p>
+    <footer>Hecho con <span>♥</span> para mi persona favorita.</footer>
+  </main>
+
+  <dialog id="surpriseDialog" aria-labelledby="surpriseTitle">
+    <div class="surprise">
+      <div class="surprise-icon" id="surpriseIcon" aria-hidden="true">♥</div>
+      <div class="surprise-type" id="surpriseType">Una sorpresa para ti</div>
+      <h2 id="surpriseTitle">Día 1</h2>
+      <p id="surpriseText"></p>
+      <button class="close" id="closeDialog" type="button">Guardar este momento</button>
+    </div>
+  </dialog>
+
+  <script>
+    const surprises = [
+      { type: "Un mensaje", icon: "💌", text: "Mi día siempre es mejor cuando estás en él. Gracias por existir y por hacer que lo cotidiano se sienta especial." },
+      { type: "Una actividad", icon: "☕", text: "Preparemos algo rico juntos y brindemos por nuestra historia. Sin teléfonos: solo nosotros y una buena charla." },
+      { type: "Un recuerdo", icon: "📸", text: "Busquemos una foto de un día feliz y contemos qué detalle de ese momento nos gustaría volver a vivir." },
+      { type: "Un premio", icon: "💆", text: "Hoy tienes derecho a un masaje de diez minutos, elegido por ti. Yo pongo las manos y el cariño." },
+      { type: "Una frase", icon: "✨", text: "Contigo, hasta los días normales tienen algo extraordinario." },
+      { type: "Una actividad", icon: "🎶", text: "Hagamos una lista de cinco canciones que nos recuerden a nosotros y bailemos nuestra favorita en la sala." },
+      { type: "Un premio", icon: "🍰", text: "Vale por tu postre favorito. Se acepta antojo de último minuto y se comparte (si quieres)." },
+      { type: "Un mensaje", icon: "🌷", text: "Admiro tu forma de ser, tu manera de cuidar y todo lo que haces incluso cuando nadie te lo dice." },
+      { type: "Una actividad", icon: "🌅", text: "Salgamos a caminar juntos, aunque sea una vuelta corta. El plan es ir despacio y disfrutar de estar cerca." },
+      { type: "Un recuerdo", icon: "📝", text: "Escribamos cada uno nuestro recuerdo favorito del último año y leámoslo en voz alta." },
+      { type: "Un premio", icon: "🎬", text: "Esta noche tú eliges la película, las botanas y el lugar más cómodo del sofá. Yo me encargo de acompañarte." },
+      { type: "Una frase", icon: "❤️", text: "No necesito un día perfecto; me basta con compartirlo contigo." },
+      { type: "Una actividad", icon: "🧩", text: "Hagamos algo juntos: un rompecabezas, un juego o cualquier cosa que nos haga reír." },
+      { type: "Un mensaje", icon: "💖", text: "Gracias por escucharme, por hacer equipo conmigo y por ser mi lugar seguro." },
+      { type: "Un premio", icon: "🛌", text: "Cupón por una mañana sin prisas: desayuno rico y permiso oficial para quedarse un ratito más en la cama." },
+      { type: "Una actividad", icon: "🍓", text: "Preparemos juntos una merienda especial y hagamos un picnic en casa o al aire libre." },
+      { type: "Un recuerdo", icon: "💭", text: "Recordemos cómo empezó todo: ¿qué fue lo primero que pensaste de mí? Yo te cuento lo mío." },
+      { type: "Una frase", icon: "🌙", text: "Mi parte favorita de cada día es saber que puedo compartir un pedacito contigo." },
+      { type: "Un premio", icon: "🎁", text: "Vale por una cita sorpresa organizada por mí. Tú solo tienes que decir que sí y venir conmigo." },
+      { type: "Una actividad", icon: "⭐", text: "Digamos tres cosas que soñamos hacer juntos y elijamos una para empezar a planearla." },
+      { type: "Un mensaje", icon: "🥰", text: "Me enamora que seas tú, sin tener que cambiar nada. Qué suerte la mía de coincidir contigo." },
+      { type: "Una actividad", icon: "🍳", text: "Cocinemos juntos algo que nunca hayamos probado. El resultado puede ser un misterio; las risas, no." },
+      { type: "Un premio", icon: "💐", text: "Hoy te debo un abrazo largo, de esos que hacen que todo lo demás pueda esperar." },
+      { type: "Para siempre", icon: "💍", text: "Estas 24 sorpresas terminan, pero mis ganas de seguir creando recuerdos contigo no. Feliz aniversario, mi amor. Te quiero." }
+    ];
+
+    const storageKey = "nuestro-aniversario-calendario-inicio-v1";
+    const openedKey = "nuestro-aniversario-calendario-abiertos-v1";
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let startDate = localStorage.getItem(storageKey);
+    if (!startDate) {
+      startDate = today.toISOString().slice(0, 10);
+      localStorage.setItem(storageKey, startDate);
+    }
+    const start = new Date(startDate + "T00:00:00");
+    const elapsed = Math.floor((today - start) / 86400000);
+    const currentDay = Math.max(1, Math.min(24, elapsed + 1));
+    const opened = new Set(JSON.parse(localStorage.getItem(openedKey) || "[]"));
+    const calendar = document.getElementById("calendar");
+    const dialog = document.getElementById("surpriseDialog");
+    const progress = Math.min(opened.size, 24);
+
+    document.getElementById("progressText").textContent = `Día ${currentDay} de 24`;
+    document.getElementById("daysLeft").textContent = currentDay === 24 ? "Última sorpresa" : `${25 - currentDay} ${currentDay === 1 ? "sorpresas" : "días por descubrir"}`;
+    document.getElementById("progressBar").style.width = `${(progress / 24) * 100}%`;
+    document.querySelector("[role='progressbar']").setAttribute("aria-valuenow", String(progress));
+
+    surprises.forEach((surprise, index) => {
+      const day = index + 1;
+      const button = document.createElement("button");
+      const isLocked = day > currentDay;
+      const isOpened = opened.has(day);
+      button.type = "button";
+      button.className = `day${day === currentDay ? " today" : ""}${isOpened ? " opened" : ""}`;
+      button.disabled = isLocked;
+      button.setAttribute("aria-label", isLocked ? `Día ${day}, todavía cerrado` : `Abrir sorpresa del día ${day}${isOpened ? ", ya descubierta" : ""}`);
+      button.innerHTML = `<span class="day-number">Día ${String(day).padStart(2, "0")}</span><span class="day-icon" aria-hidden="true">${isLocked ? "🔒" : (isOpened ? "💗" : surprise.icon)}</span><span class="day-state">${isLocked ? "Próximamente" : (isOpened ? "Descubierto" : "Abrir sorpresa")}</span>`;
+      button.addEventListener("click", () => {
+        if (day > currentDay) return;
+        document.getElementById("surpriseIcon").textContent = surprise.icon;
+        document.getElementById("surpriseType").textContent = surprise.type;
+        document.getElementById("surpriseTitle").textContent = `Día ${day}`;
+        document.getElementById("surpriseText").textContent = surprise.text;
+        if (!opened.has(day)) {
+          opened.add(day);
+          localStorage.setItem(openedKey, JSON.stringify([...opened]));
+          button.classList.add("opened");
+          button.querySelector(".day-icon").textContent = "💗";
+          button.querySelector(".day-state").textContent = "Descubierto";
+          button.setAttribute("aria-label", `Abrir sorpresa del día ${day}, ya descubierta`);
+          const newProgress = Math.min(opened.size, 24);
+          document.getElementById("progressBar").style.width = `${(newProgress / 24) * 100}%`;
+          document.querySelector("[role='progressbar']").setAttribute("aria-valuenow", String(newProgress));
+        }
+        dialog.showModal();
+      });
+      calendar.appendChild(button);
+    });
+
+    document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  </script>
+</body>
+</html>
